@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X08C 刷机与 HA 面板安装教程</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1c2536;--muted:#5b6880;--line:#e3e9f2;--accent:#2563eb;--accent-soft:#eaf1ff;--warn-bg:#fff7e8;--warn-bd:#f2c46d;--code-bg:#111827;--code-ink:#e6edf7;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.layout{display:flex;max-width:1440px;margin:0 auto}
+aside{width:268px;flex:none;position:sticky;top:0;height:100vh;overflow:auto;padding:26px 16px 40px 24px;border-right:1px solid var(--line);background:#fbfcfe}
+aside .brand{font-weight:700;font-size:15px;letter-spacing:.2px;margin-bottom:4px;color:var(--accent)}
+aside .sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+aside a.toc{display:block;padding:7px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:13.5px;line-height:1.45}
+aside a.toc:hover{background:var(--accent-soft);color:var(--accent)}
+aside a.toc.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+main{flex:1;min-width:0;padding:38px 54px 90px;max-width:1000px}
+header.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:30px 34px;margin-bottom:34px;box-shadow:0 10px 30px rgba(37,99,235,.18)}
+header.hero h1{margin:0 0 8px;font-size:28px;line-height:1.35;color:#fff;border:0;padding:0}
+header.hero p{margin:0;color:#dbeafe;font-size:14px}
+h1{font-size:26px;margin:0 0 18px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+h2{font-size:21px;margin:46px 0 16px;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;scroll-margin-top:18px}
+h2 .sec-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;font-size:13px;margin-right:10px;vertical-align:middle}
+h3{font-size:16.5px;margin:26px 0 10px;color:#0f2a5c}
+p{margin:10px 0}
+ul,ol{padding-left:22px;margin:10px 0}
+li{margin:5px 0}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:#edf2fa;color:#0f376f;padding:1px 5px;border-radius:4px;word-break:break-word}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+.callout{background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0;color:#1e3a5f;font-size:14px}
+.callout.warn{background:var(--warn-bg);border-color:var(--warn-bd);border-left-color:#d97706;color:#78350f}
+.table-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f1f5fb;color:#223456;font-weight:650;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.code-wrap{margin:14px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);box-shadow:0 4px 14px rgba(15,23,42,.12)}
+.code-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;background:#1f2937;color:#9ca3af;font:12px var(--mono)}
+.copy{border:1px solid #374151;background:#273244;color:#d1d5db;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
+.copy:hover{background:#374151;color:#fff}
+pre{margin:0;padding:14px 16px;overflow-x:auto}
+pre code{background:none;color:var(--code-ink);padding:0;font-size:13px;line-height:1.6;white-space:pre}
+@media(max-width:980px){.layout{display:block}aside{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:14px 16px}aside a.toc{display:inline-block;margin:2px}main{padding:24px 18px 60px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<div class="brand">X08C · 刷机与 HA 教程</div>
+<div class="sub">MT8167 / Android 9 / V2.0 · 实机验证</div>
+<nav id="toc"><a class="toc" href="#sec-1">适用设备与最终状态</a><a class="toc" href="#sec-2">准备工作：驱动、工具、固件、备份</a><a class="toc" href="#sec-3">进入 BROM 与连接排错</a><a class="toc" href="#sec-4">BL 硬件解锁（SEJ / HACC）</a><a class="toc" href="#sec-5">刷 V2.0 固件并解决卡 logo</a><a class="toc" href="#sec-6">安装 HA 面板与自动配置管理员令牌</a><a class="toc" href="#sec-7">开启重启后仍可用的无线 ADB</a><a class="toc" href="#sec-8">保留「下滑点设置」入口</a><a class="toc" href="#sec-9">恢复米家与小爱，接入 HA 语音播报</a><a class="toc" href="#sec-10">一键验收清单</a><a class="toc" href="#sec-11">故障速查与回滚</a><a class="toc" href="#sec-12">关键文件索引</a></nav>
+</aside>
+<main>
+<header class="hero">
+<h1>小爱触屏音箱 8（X80C / X08C）<br>刷机与 HA 面板安装教程</h1>
+<p>基于 2026-12-25 ~ 12-27 实机完整操作记录 · 含驱动、BL 解锁、V2.0 刷机、HA 面板、无线 ADB、下滑设置与 SendSpin 播报</p>
+</header>
+<h1>小爱触屏音箱 8（X80C / X08C · MT8167）刷机与 HA 面板安装教程</h1>
+<div class="callout">本教程根据 2026-12-25 ~ 2026-12-27 实机完整操作记录整理，所有命令、扇区参数与验证结果均来自本机实测。<br>适用范围：Redmi 小爱触屏音箱 8，型号 X80C / X08C，MT8167，Android 9，system-as-root。<br>目标结果：V2.0 稳定开机 → HA 面板常驻桌面 + 下滑进设置 → 米家/小爱可用 → 无线 ADB 重启不丢 → HA 语音播报（SendSpin）。</div>
+<hr>
+<h2 id="sec-1"><span class="sec-num">1</span>适用设备与最终状态</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>值</th></tr></thead><tbody><tr><td>设备</td><td>Redmi 小爱触屏音箱 8（X80C / X08C，MT8167，Android 9）</td></tr><tr><td>本机标识</td><td><code>&lt;设备USB路径&gt;</code>，无线 IP <code>&lt;音箱IP&gt;</code></td></tr><tr><td>HA 服务</td><td><code>http://&lt;HA_IP&gt;:8123</code></td></tr><tr><td>固件</td><td><code>X80C固件-V2.0.7z</code> 解出的 <code>system_ab.bin</code> / <code>vendor_ab.bin</code> + <strong>原厂 boot.bin</strong></td></tr><tr><td>HA 面板</td><td><code>com.x08c.hapanel</code> 1.6.25（正式签名 release）</td></tr><tr><td>无线 ADB</td><td><code>&lt;音箱IP&gt;:5555</code>，重启后约 12～35 秒自动恢复</td></tr><tr><td>语音播报</td><td>官方 SendSpinDroid 2.0.0 + Music Assistant，HA 实体 <code>media_player.x08c_3</code></td></tr><tr><td>未安装</td><td><strong>未装 Magisk</strong>，无需 root</td></tr></tbody></table></div>
+<div class="callout warn">⚠️ 刷机与 BL 解锁会清空数据并可能失去保修；不同硬件版本/批次的固件不可混刷。开始前务必完成全分区备份。</div>
+<hr>
+<h2 id="sec-2"><span class="sec-num">2</span>准备工作：驱动、工具、固件、备份</h2>
+<h3>2.1 硬件</h3>
+<ul><li>一根能传数据的 USB 线（优先插主板后置 USB 口，不要用无数据能力的充电线/Hub）</li><li>音箱 DC 电源（BROM 时序需要）</li><li>确认电源键、音量＋键回弹正常（按键卡滞会让设备一直停在 BROM 或反复重启）</li></ul>
+<h3>2.2 Windows 驱动与 libusb 冲突处理</h3>
+<ol><li>安装 MTK 驱动：<strong>SmartPhoneDriver</strong>（Preloader / VCOM / DA 综合驱动）。</li><li>若系统装过 <strong>UsbDk 1.0.22</strong>，Win11 下会出现 <code>Couldn't get device configuration</code>，导致 mtkclient 始终连不上 BROM。</li><li>本机解决办法：对 <code>mtkclient/Windows/libusb-1.0.dll</code> 的 <code>libusb_set_option</code> 入口打 3 字节补丁 <code>31 c0 c3</code>（xor eax,eax; ret），使 libusb 跳过 UsbDk 后端。</li></ol>
+<p>   校验方式：</p>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>python -c "p=r'&lt;刷机工作目录&gt;/mtkclient/Windows/libusb-1.0.dll'; d=open(p,'rb').read(); print(len(d), d.count(b'\x31\xc0\xc3'))"
+# 预期：文件大小 166912，补丁序列出现 1 次</code></pre></div>
+<div class="callout">也可以直接卸载 UsbDk；打补丁的好处是不影响其他依赖 UsbDk 的软件。</div>
+<h3>2.3 软件与文件清单</h3>
+<div class="table-wrap"><table><thead><tr><th>用途</th><th>路径</th></tr></thead><tbody><tr><td>刷机工具</td><td><code>&lt;刷机工作目录&gt;/</code>（含 <code>mtk.py</code>、<code>mtkclient/</code>）</td></tr><tr><td>DA 加载器</td><td><code>mtkclient/Loader/MTK_ZZ_AllInOne_DA_2022.bin</code>（<strong>必须用完整 2022 DA2</strong>）</td></tr><tr><td>固件压缩包</td><td><code>&lt;固件目录&gt;/X80C固件-V2.0.7z</code></td></tr><tr><td>解出的分区</td><td><code>v2_firmware/</code>：<code>boot_ab_root.bin</code>、<code>system_ab.bin</code>、<code>vendor_ab.bin</code></td></tr><tr><td>原厂 boot</td><td><code>stock_boot/Payload_Dumber_x64/payload_output/boot.bin</code></td></tr><tr><td>HA 面板 APK</td><td><code>work/android-build/app/outputs/apk/release/app-release.apk</code>（正式签名）</td></tr><tr><td>SendSpin 客户端</td><td><code>work/SendSpinDroid-v2.0.0.apk</code></td></tr><tr><td>ADB</td><td>Android SDK <code>platform-tools/adb.exe</code></td></tr></tbody></table></div>
+<h3>2.4 第一步永远是备份原机分区</h3>
+<p>进 BROM 后用 DA 读回所有分区，保存到 <code>backup_X08C/</code>：</p>
+<div class="code-wrap"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre><code>gpt.bin  proinfo.bin  nvram.bin  persist.bin  seccfg.bin
+lk_a.bin  lk_b.bin  tee_a.bin  tee_b.bin  logo.bin
+dtbo_a.bin  dtbo_b.bin  dkb.bin  kb.bin  para.bin
+expdb.bin  frp.bin  metadata.bin</code></pre></div>
+<p>其中 <code>seccfg.bin</code> 是解锁前的原始安全配置，<code>gpt.bin</code> 与 <code>nvram.bin</code> 是救砖关键，务必留存。</p>
+<hr>
+<h2 id="sec-3"><span class="sec-num">3</span>进入 BROM 与连接排错</h2>
+<h3>3.1 USB 枚举识别</h3>
+<div class="table-wrap"><table><thead><tr><th>VID:PID</th><th>含义</th></tr></thead><tbody><tr><td><code>0E8D:0003</code></td><td>BROM（MT65xx Preloader / 刷机入口）</td></tr><tr><td><code>0E8D:2000</code> / <code>0E8D:2001</code></td><td>Preloader / DA 握手阶段</td></tr><tr><td><code>0E8D:2008</code></td><td>已正常进系统，仅 MTP（WPD 设备，<code>&lt;设备USB路径&gt;</code>）</td></tr><tr><td><code>0E8D:201C</code> / <code>0E8D:201D</code></td><td>USB ADB 接口（正常调试模式）</td></tr></tbody></table></div>
+<h3>3.2 BROM 按键时序（实测有效）</h3>
+<div class="code-wrap"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre><code>1. 彻底断电，拔掉 USB 线
+2. 按住「电源键 + 音量＋」不要松
+3. 插入 USB 线
+4. 插入 DC 电源
+5. 约 5 秒后彻底松开两个按键
+6. 设备管理器应出现 MT65xx Preloader / 0E8D:0003</code></pre></div>
+<div class="callout">若按键回弹不良，可能一插电就进正常系统或一直停在 BROM。反复异常时先确认按键物理状态，再彻底断电冷启动。</div>
+<h3>3.3 常驻监听脚本</h3>
+<p>刷机窗口只有十几秒，建议先启动监听脚本，看到 <code>0E8D</code> 就自动执行后续步骤。模板（以 <code>wait_brom_patch_adbd_restart.py</code> 为例）：</p>
+<div class="code-wrap"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre><code>import os, subprocess, sys, time
+import usb.core, usb.backend.libusb1
+
+dll = os.path.abspath("mtkclient/Windows/libusb-1.0.dll")
+backend = usb.backend.libusb1.get_backend(find_library=lambda x: dll)
+while True:
+    try:
+        dev = usb.core.find(idVendor=0x0E8D, backend=backend)
+    except Exception:
+        dev = None
+    if dev is not None and dev.idProduct in (0x0003, 0x2000, 0x2001):
+        time.sleep(1.5)
+        # 1) 先用 mtk.py + 2022 DA 建链，生成 .state
+        # 2) 再运行目标 DA 脚本（刷写/解锁/补丁）
+        break
+    time.sleep(0.3)</code></pre></div>
+<p>先做 DA 建链：</p>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>python mtk.py --loader mtkclient/Loader/MTK_ZZ_AllInOne_DA_2022.bin script just_connect.txt</code></pre></div>
+<hr>
+<h2 id="sec-4"><span class="sec-num">4</span>BL 硬件解锁（SEJ / HACC）</h2>
+<p>本机 MT8167 走硬件签名解锁，核心是 <strong>2022 完整 DA2 + DA Extensions 在 <code>0x68000000</code> 启用</strong>，然后由 SEJ AES128-CBC / HACC 生成合法的 <code>seccfg</code>。</p>
+<h3>4.1 DA 扩展初始化（所有后续脚本的公共头部）</h3>
+<div class="code-wrap"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre><code>loader = os.path.abspath("mtkclient/Loader/MTK_ZZ_AllInOne_DA_2022.bin")
+config = MtkConfig(logging.INFO)
+config.loader = loader
+config.init_hwcode(0x8167)
+config.hwver = 0xcb00
+config.swver = 0x1
+config.gpt_settings = GptSettings(0, 0, 0)
+mtk = Mtk(config=config, loglevel=logging.INFO)
+dh = DaHandler(mtk, logging.INFO)
+mtk = dh.connect(mtk, ".")
+
+da = mtk.daloader.da
+xft = mtk.daloader.xft
+da.daconfig.setup()
+r2 = da.daconfig.da_loader.region[2]
+with open(loader, "rb") as f:
+    f.seek(r2.m_buf)
+    da2 = bytearray(f.read(r2.m_len))
+da2 = xft.patch_da2(da2)
+da.daconfig.da2 = da2
+assert da.get_ram_info() is not None
+
+daextdata = xft.patch()
+assert daextdata is not None
+ok = da.boot_to(addr=0x68000000, da=daextdata, display=True, timeout=0.5)
+ret = da.send_devctrl(XCmd.CUSTOM_ACK)
+status = da.status()
+assert ok and ret and status == 0 and unpack("&lt;I", ret)[0] == 0xA1A2A3A4
+da.daext = True
+print("EXTENSIONS ENABLED AT 0x68000000")</code></pre></div>
+<p>关键校验：返回 <code>A1A2A3A4</code>，日志出现 <code>Sej - AES128 CBC - HACC terminate</code>、<code>SecCfgV4 - DEBUG expected=...</code>。如果报 <code>DA Extensions failed to enable</code> 或 <code>Wrong magic</code>，说明 DA2 不完整或握手时序不对，见第 11 节。</p>
+<h3>4.2 写回解锁后的 seccfg</h3>
+<div class="code-wrap"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre><code>原机备份：backup_X08C/seccfg.bin（262144 字节）
+解锁镜像：backup_X08C/seccfg_unlocked.bin（262144 字节）
+写入位置：sector 115712，sector count 512（即 0x40000 字节）
+回读校验：backup_X08C/seccfg_verify.bin 与 seccfg_unlocked.bin 一致
+lock_state：0x1（locked）→ 0x3（unlocked）</code></pre></div>
+<p>日志确认：<code>Wrote ...\seccfg_unlocked.bin to sector 115712 with sector count 512.</code><br>若提示 <code>Device has is either already unlocked or algo is unknown</code>，说明已解锁，无需重复写。</p>
+<hr>
+<h2 id="sec-5"><span class="sec-num">5</span>刷 V2.0 固件并解决卡 logo</h2>
+<h3>5.1 分区映射（<strong>成败关键</strong>）</h3>
+<div class="table-wrap"><table><thead><tr><th>分区</th><th>镜像</th><th>说明</th></tr></thead><tbody><tr><td><code>boot_a</code>, <code>boot_b</code></td><td><strong><code>stock_boot/Payload_Dumber_x64/payload_output/boot.bin</code></strong></td><td>必须用原厂 boot；<strong>不要用 <code>boot_ab_root.bin</code></strong></td></tr><tr><td><code>system_a</code>, <code>system_b</code></td><td><code>v2_firmware/system_ab.bin</code></td><td>V2.0 主系统（system-as-root，主 <code>/init.rc</code> 在这里）</td></tr><tr><td><code>vendor_a</code>, <code>vendor_b</code></td><td><code>v2_firmware/vendor_ab.bin</code></td><td>V2.0 vendor</td></tr><tr><td><code>userdata</code></td><td>擦除重建</td><td>避免旧数据/旧 persist 属性导致卡 logo</td></tr></tbody></table></div>
+<h3>5.2 执行刷写（DA 扩展已启用）</h3>
+<div class="code-wrap"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre><code>fw = os.path.abspath("v2_firmware")
+parts = ["boot_a", "boot_b", "system_a", "system_b", "vendor_a", "vendor_b"]
+files = [
+    os.path.abspath("stock_boot/Payload_Dumber_x64/payload_output/boot.bin"),
+    os.path.abspath("stock_boot/Payload_Dumber_x64/payload_output/boot.bin"),
+    os.path.join(fw, "system_ab.bin"),
+    os.path.join(fw, "system_ab.bin"),
+    os.path.join(fw, "vendor_ab.bin"),
+    os.path.join(fw, "vendor_ab.bin"),
+]
+dh.da_write(parttype="user", filenames=files, partitions=parts)
+dh.da_erase(partitions=["userdata"], parttype="user")
+da.set_reset_key(0)
+da.shutdown(async_mode=0, dl_bit=0, bootmode=da.ShutDownModes.HOME_SCREEN)</code></pre></div>
+<p>参考脚本：<code>flash_stock_boot_live.py</code>、<code>flash_v2_live.py</code>、<code>wipe_userdata_live.py</code>，以及自动守候 BROM 的 <code>wait_brom_flash_v2.py</code>。</p>
+<h3>5.3 为什么之前会卡 logo / 反复重启</h3>
+<ul><li>刷入包内 <code>boot_ab_root.bin</code> 与本机硬件/验证链不匹配 → 反复重启或停在开机 LOGO。</li><li><code>userdata</code> 未清时，<code>/data/property/persistent_properties</code> 会锁住旧 persist 值，覆盖新 <code>build.prop</code>。</li><li>解决：<strong>原厂 boot + 格式化 userdata</strong>，即可稳定进系统（实测 V2.0 正常开机）。</li></ul>
+<hr>
+<h2 id="sec-6"><span class="sec-num">6</span>安装 HA 面板与自动配置管理员令牌</h2>
+<h3>6.1 安装正式签名 APK</h3>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code># 若已有旧版本，先备份
+adb pull /data/app/~~/com.x08c.hapanel-*/base.apk hapanel_backup.apk
+
+# 覆盖安装（保留数据）
+adb install -r "work/android-build/app/outputs/apk/release/app-release.apk"
+
+# 设为默认桌面 + 常亮
+adb shell pm set-home-activity com.x08c.hapanel/.MainActivity
+adb shell settings put system screen_off_timeout 2147483647
+adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME</code></pre></div>
+<div class="callout">必须用原有正式签名编译 release 包，否则无法覆盖安装、会丢配置。签名配置：<code>work/signing/signing.properties</code>。</div>
+<h3>6.2 HA 侧自动创建管理员长期令牌</h3>
+<p>面板首次启动需要 HA 管理员长期令牌。为免手动输入，在 HA 的 <code>/config/.storage/auth</code> 中创建专用条目：</p>
+<ul><li>备份：<code>/config/.storage/auth.bak_x08c_panel</code></li><li>新增 <code>refresh_tokens</code> 条目，entry id <code>&lt;TOKEN_ENTRY_ID&gt;</code>（绑定到管理员 owner 用户）</li><li><strong>关键点</strong>：<code>token</code> 字段存原始令牌的 SHA-512 十六进制哈希，同时要按 HA 内部机制用该条目的 <code>jwt_key</code> 签发管理员 JWT：</li></ul>
+<div class="code-wrap"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre><code>import json, time, jwt
+d = json.load(open("/config/.storage/auth"))["data"]
+e = next(x for x in d["refresh_tokens"] if x["id"] == "&lt;TOKEN_ENTRY_ID&gt;")
+now = int(time.time())
+token = jwt.encode(
+    {"iss": e["id"], "iat": now, "exp": now + int(e["access_token_expiration"])},
+    e["jwt_key"], algorithm="HS256"
+)
+# 校验 is_admin=True 后，通过 ADB 自动填入 AdminSetupActivity 并保存</code></pre></div>
+<div class="callout">只写明文或只写哈希会认证失败；必须保证 auth 文件与 HA Core 运行中的内存状态一致（否则重启后失配）。本教程不写入任何真实令牌/密钥明文。</div>
+<h3>6.3 面板端验证</h3>
+<p>ADB 自动打开 <code>AdminSetupActivity</code> → 填入令牌 → 点击「验证管理员并保存」→ 进入 <code>DashboardActivity</code>，右上角显示 <strong>「HA已连接」</strong>。令牌由 Android Keystore 加密保存，临时令牌/JWT 文件应立即删除。</p>
+<hr>
+<h2 id="sec-7"><span class="sec-num">7</span>开启重启后仍可用的无线 ADB</h2>
+<h3>7.1 为什么常规办法全部失败（原理）</h3>
+<div class="table-wrap"><table><thead><tr><th>现象</th><th>原因</th></tr></thead><tbody><tr><td><code>adb root</code> 被拒</td><td>V2.0 是 user 构建，<code>ro.debuggable=0</code></td></tr><tr><td>shell 写 persist 报 <code>0x18</code></td><td>无系统写权限；<code>/data/property/persistent_properties</code> 还锁着旧 persist</td></tr><tr><td>改 boot ramdisk 无效</td><td>该机 boot ramdisk 实为 recovery，正常启动不加载</td></tr><tr><td>USB 只有 MTP <code>0E8D:2008</code></td><td><code>persist.sys.usb.config=mtp</code>，且系统切 MTP 时执行 <code>stop adbd</code></td></tr><tr><td><code>adb tcpip 5555</code> 不生效</td><td>Android 9 <code>adbd</code> 是 disabled 服务，且只在启动时读 TCP 端口</td></tr></tbody></table></div>
+<p><strong>结论</strong>：必须改 system-as-root 的主 <code>/init.rc</code>（位于 <code>system</code> 分区），在开机完成后以 init 权限重新拉起 adbd。</p>
+<h3>7.2 实测成功的单扇区补丁</h3>
+<p>在 <code>system_a</code> / <code>system_b</code> 的 <code>/init.rc</code> 区域定点改写一个 512 字节扇区：</p>
+<div class="code-wrap"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre><code>SECTOR = 4202496
+INTRA  = 172          # 扇区内插入偏移
+system_a 起始 = 327680 扇区
+system_b 起始 = 4521984 扇区
+
+追加内容：
+on boot &amp;&amp; property:persist.sys.usb.config=*
+    setprop sys.usb.config ${persist.sys.usb.config}
+    start adbd
+on property:sys.boot_completed=1
+    setprop service.adb.tcp.port 5555
+    start adbd
+    restart adbd</code></pre></div>
+<p>关键点是 <code>sys.boot_completed=1</code> 时先设 TCP 端口再 <code>start adbd</code> + <code>restart adbd</code>——因为此时系统已切到 MTP，必须重新拉起 adbd 才会绑定 5555。</p>
+<p>参考脚本：<code>patch_system_adbd_restart_sector.py</code>（扇区生成与逐分区读-改-写-校验）、<code>wait_brom_patch_adbd_restart.py</code>（守候 BROM 并最多重试 3 次，规避偶发 <code>Handshake failed</code>）。</p>
+<h3>7.3 写回并验证</h3>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>python wait_brom_patch_adbd_restart.py
+# 日志 patch_system_adbd_restart.log 中每个分区应输出 VERIFY: True
+
+# 开机后
+adb connect &lt;音箱IP&gt;:5555
+adb -s &lt;音箱IP&gt;:5555 shell "getprop service.adb.tcp.port; getprop persist.sys.usb.config; settings get global adb_enabled"
+# 预期：5555 / adb / 1</code></pre></div>
+<p><strong>重启实测</strong>：关机重启后约 12～35 秒 <code>&lt;音箱IP&gt;:5555</code> 自动恢复连接。未装 Magisk，也未改动 <code>userdata</code>。</p>
+<hr>
+<h2 id="sec-8"><span class="sec-num">8</span>保留「下滑点设置」入口</h2>
+<h3>8.1 背景</h3>
+<p>米家极简 SystemUI <strong>没有原生快捷设置下拉面板</strong>，所以不能像 37 号机那样直接靠 SystemUI 下拉。解决办法：保留状态栏 + 在 HA 面板自身实现顶部下滑快捷菜单。</p>
+<h3>8.2 代码改动</h3>
+<p>文件：<code>work/HA-Panel/app/src/main/java/com/x08c/hapanel/PanelActivity.kt</code></p>
+<div class="code-wrap"><div class="code-bar"><span>kotlin</span><button class="copy" type="button">复制</button></div><pre><code>protected fun immersive() {
+    // Keep the status bar visible and let a top-edge swipe open our quick entry menu.
+    window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+}
+
+override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+    when (ev.actionMasked) {
+        MotionEvent.ACTION_DOWN -&gt; {
+            quickStartX = ev.x; quickStartY = ev.y; quickStartTime = System.currentTimeMillis()
+        }
+        MotionEvent.ACTION_UP -&gt; {
+            if (quickStartY in 0f..96f &amp;&amp; ev.y - quickStartY &gt; 110f &amp;&amp;
+                abs(ev.x - quickStartX) &lt; 100f &amp;&amp;
+                System.currentTimeMillis() - quickStartTime &lt; 1200L
+            ) {
+                showQuickEntry()
+            }
+            quickStartY = -1f
+        }
+        MotionEvent.ACTION_CANCEL -&gt; quickStartY = -1f
+    }
+    return super.dispatchTouchEvent(ev)
+}
+
+private fun showQuickEntry() {
+    val items = arrayOf("系统设置", "面板设置", "取消")
+    // 0 -&gt; startActivity(Intent(Settings.ACTION_SETTINGS))
+}</code></pre></div>
+<p>编译正式签名 release 覆盖安装；安装前备份旧包：<code>hapanel_backup_before_statusbar.apk</code>。</p>
+<h3>8.3 操作手势</h3>
+<p>从<strong>状态栏下方约 y=60</strong> 处向下滑（下滑 &gt;110px、1.2 秒内），弹出「快捷入口」菜单 → 选「系统设置」进入 Android 原生设置，或「面板设置」。重启后入口依然有效。</p>
+<div class="callout">屏幕最顶部约 40px 属于系统状态栏区域，从最上边缘起手可能不触发；起点落在状态栏下方一点最稳定。</div>
+<hr>
+<h2 id="sec-9"><span class="sec-num">9</span>恢复米家与小爱，接入 HA 语音播报</h2>
+<h3>9.1 恢复此前为常驻面板禁用的 16 个包</h3>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>PKGS="com.xiaomi.micovoip.listener com.ktcp.aiagent com.xiaomi.mico.feedback \
+com.xiaomi.mico.gallery com.youku.iot com.tencent.qqlive.audiobox \
+com.xiaomi.micolauncher com.xiaomi.micovoip com.qiyi.video.speaker \
+com.xiaomi.wakeupservice com.miui.hybrid.soundbox com.xiaomi.mico.appstore \
+com.xiaomi.soundboxassist com.xiaomi.mico.visual.algorithm \
+com.xiaomi.mico.screensaver com.xiaoxun.xun"
+for p in $PKGS; do adb shell "pm enable $p"; done
+adb shell pm set-home-activity com.x08c.hapanel/.MainActivity</code></pre></div>
+<p><strong>保留禁用</strong>：<code>com.xiaomi.mico.romupdate</code>（系统 OTA），防止自动升级覆盖我们改过的 <code>init.rc</code>、无线 ADB 与默认桌面。</p>
+<p>重启后核对进程：<code>wakeupservice</code>、<code>soundboxassist</code>、<code>micovoip.listener</code>、<code>micolauncher</code>、<code>com.xiaomi.smarthome</code>、<code>mi_connect_service</code>、<code>mico.mqtt</code> 均自动运行；HA 面板仍为 HOME。</p>
+<h3>9.2 与 37 号机一致：SendSpin 播报链路</h3>
+<p>37 号机的原理：装官方 SendSpinDroid 2.0.0 接收端，Music Assistant 通过手动发现地址 <code>&lt;37号机IP&gt;:8928</code> 连上，HA 的粤语 Edge TTS / 音乐经 MA 推送播放。</p>
+<p>新机步骤：</p>
+<ol><li>安装 <code>SendSpinDroid-v2.0.0.apk</code>（与 37 号机 APK 哈希一致，兼容 Android 9 / 32 位），完成欢迎页，后台服务监听 <code>8928</code>。</li><li>加入 Doze 白名单并打开 <strong>Auto-Start on Boot</strong>：</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>adb shell 'dumpsys deviceidle whitelist +com.sendspindroid'
+adb shell 'dumpsys deviceidle whitelist | grep sendspin'
+# 应用内设置页底部开启 Auto-Start on Boot</code></pre></div>
+<ol><li>停掉 MA 容器，<strong>备份</strong> <code>/mnt/data/supervisor/apps/data/d5369777_music_assistant/settings.json</code> 后，在 <code>providers.sendspin.values.manual_discovery_ip_addresses</code> 追加 <code>&lt;音箱IP&gt;:8928</code>，再启动容器：</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>docker stop app_d5369777_music_assistant
+# 备份并追加地址，保持文件权限/格式不变
+docker start app_d5369777_music_assistant</code></pre></div>
+<ol><li>MA 识别新播放器（player_id <code>&lt;MA_PLAYER_ID&gt;</code>），把播放器名称设为 <strong>「HA面板2 · X08C」</strong>；HA 侧生成 <code>media_player.x08c_3</code>，不另设自定义 entity/device 名称以保持一致。</li><li>定向试播粤语 TTS 验证：</li></ol>
+<div class="code-wrap"><div class="code-bar"><span>python</span><button class="copy" type="button">复制</button></div><pre><code>api("services/tts/speak", {
+    "entity_id": "tts.edge_tts_service_edge_tts",
+    "media_player_entity_id": "media_player.x08c_3",
+    "message": "HA播报已就绪。",
+    "language": "zh-HK-HiuMaanNeural",
+})</code></pre></div>
+<p>整机重启实测：SendSpin 自启并重新连上 MA、HA 实体恢复 idle；无线 ADB、HA 面板桌面、常亮与下滑设置入口均正常。</p>
+<div class="callout">本次按选择<strong>未</strong>把新机加入全屋自动公告目标（洗衣/天气/气温提醒仍只在原音箱响），仅支持 HA 定向播报与音乐。需要一起响时再加入持久播报队列与音量保护。</div>
+<hr>
+<h2 id="sec-10"><span class="sec-num">10</span>一键验收清单</h2>
+<div class="code-wrap"><div class="code-bar"><span>bash</span><button class="copy" type="button">复制</button></div><pre><code>S=&lt;音箱IP&gt;:5555
+adb connect $S
+adb -s $S shell '
+echo "--- HOME ---";     cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME
+echo "--- 常亮 ---";     settings get system screen_off_timeout
+echo "--- 无线ADB ---";  getprop service.adb.tcp.port; getprop persist.sys.usb.config; settings get global adb_enabled
+echo "--- SendSpin ---"; netstat -an | grep 8928; ps -A | grep sendspin; dumpsys deviceidle whitelist | grep sendspin
+echo "--- 当前界面 ---"; dumpsys activity activities | grep -m1 mResumedActivity
+echo "--- 禁用包 ---";   pm list packages -d
+echo "--- 面板版本 ---"; dumpsys package com.x08c.hapanel | grep versionName
+'</code></pre></div>
+<p>预期结果：</p>
+<div class="table-wrap"><table><thead><tr><th>检查项</th><th>预期</th></tr></thead><tbody><tr><td>HOME</td><td><code>com.x08c.hapanel/.MainActivity</code></td></tr><tr><td>屏幕常亮</td><td><code>2147483647</code></td></tr><tr><td>无线 ADB</td><td><code>5555</code> / <code>adb</code> / <code>1</code>，重启后自动恢复</td></tr><tr><td>SendSpin</td><td>监听 8928、进程在、白名单命中</td></tr><tr><td>禁用包</td><td>仅 <code>com.xiaomi.mico.romupdate</code></td></tr><tr><td>HA 面板</td><td>右上角「HA已连接」，顶部下滑出现「快捷入口」</td></tr><tr><td>HA 实体</td><td><code>media_player.x08c_3</code> 可用，粤语 TTS 试播有声</td></tr><tr><td>Magisk</td><td>未安装</td></tr></tbody></table></div>
+<hr>
+<h2 id="sec-11"><span class="sec-num">11</span>故障速查与回滚</h2>
+<div class="table-wrap"><table><thead><tr><th>症状</th><th>原因</th><th>处理</th></tr></thead><tbody><tr><td>看不到 <code>0E8D</code> / 只有 MTP</td><td>BROM 时序不对或线/口不支持数据</td><td>断电拔线 → 按住电源＋音量＋ → 插 USB → 插 DC → 5 秒后松开；换后置口和线</td></tr><tr><td><code>Couldn't get device configuration</code></td><td>Win11 UsbDk 与 libusb 冲突</td><td>卸载 UsbDk 或对 <code>libusb-1.0.dll</code> 打 <code>31 c0 c3</code> 入口补丁</td></tr><tr><td><code>DA Extensions failed</code> / <code>Wrong magic</code> / <code>Handshake failed</code></td><td>DA2 不完整、连接时序抖动</td><td>用完整 <code>MTK_ZZ_AllInOne_DA_2022.bin</code>，扩展地址 <code>0x68000000</code>；彻底断电后自动重试 3 次</td></tr><tr><td><code>SEJ Hardware seems not to be configured correctly</code></td><td>硬件签名数据异常</td><td>确认 DA 扩展已启用（<code>A1A2A3A4</code>）、<code>seccfg.bin</code> 来自本机备份</td></tr><tr><td>卡 LOGO / 反复重启</td><td>刷了 <code>boot_ab_root.bin</code> 或 userdata 未清</td><td>重进 BROM → 刷<strong>原厂 boot.bin</strong> → 擦除 <code>userdata</code></td></tr><tr><td>停在 BROM 不动、按键像卡住</td><td>电源键/音量＋回弹不良</td><td>完全松开按键、断电冷启动，必要时检查按键</td></tr><tr><td>重启后无线 ADB 消失</td><td>只改了 persist 或 boot ramdisk</td><td>用第 7 节 <code>sys.boot_completed=1</code> 扇区补丁重写 <code>system_a/b</code></td></tr><tr><td>面板下滑无设置</td><td>从最顶端状态栏起手或仍是沉浸式旧包</td><td>从状态栏下方（y≈60）下滑；确认已装带 <code>dispatchTouchEvent</code> 的正式签名版</td></tr><tr><td>面板切不回 HA 桌面</td><td>-home 被其他应用抢占</td><td><code>pm set-home-activity com.x08c.hapanel/.MainActivity</code></td></tr><tr><td>SendSpin 重启后不上线</td><td>未开自启 / 被 Doze 冻结</td><td>打开 Auto-Start on Boot、<code>dumpsys deviceidle whitelist +com.sendspindroid</code></td></tr><tr><td>HA 播报不响</td><td>MA 手动发现地址缺失 / 令牌失配</td><td>核对 <code>&lt;音箱IP&gt;:8928</code>、播放器 <code>&lt;MA_PLAYER_ID&gt;</code> 与 <code>media_player.x08c_3</code> 状态</td></tr></tbody></table></div>
+<p><strong>回滚资产</strong>：</p>
+<ul><li>全分区原机备份：<code>&lt;刷机工作目录&gt;/backup_X08C/</code></li><li>HA 面板旧包：<code>hapanel_backup_before_statusbar.apk</code></li><li>HA 认证备份：<code>/config/.storage/auth.bak_x08c_panel</code></li><li>MA 设置备份：<code>.../d5369777_music_assistant/.ha-audit-backups/</code>（每次改动前自动留档）</li></ul>
+<hr>
+<h2 id="sec-12"><span class="sec-num">12</span>关键文件索引</h2>
+<div class="code-wrap"><div class="code-bar"><span>text</span><button class="copy" type="button">复制</button></div><pre><code>&lt;刷机工作目录&gt;/
+├── backup_X08C/                      原机全分区备份 + seccfg_unlocked.bin
+├── v2_firmware/                      V2.0 的 system_ab.bin / vendor_ab.bin
+├── stock_boot/Payload_Dumber_x64/payload_output/boot.bin   原厂 boot
+├── patch_system_adbd_restart_sector.py / wait_brom_patch_adbd_restart.py
+├── wait_brom_flash_v2.py / flash_v2_live.py / flash_stock_boot_live.py
+├── wipe_userdata_live.py
+├── hapanel_backup_before_statusbar.apk
+└── X08C刷机与HA面板安装教程.html / .md   本教程
+
+&lt;HA项目工作目录&gt;/
+├── HA-Panel/app/src/main/java/com/x08c/hapanel/PanelActivity.kt
+├── android-build/app/outputs/apk/release/app-release.apk
+├── SendSpinDroid-v2.0.0.apk
+└── x08c-new-20261225/REPORT.md</code></pre></div>
+</main>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var code=btn.closest('.code-wrap').querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(function(){btn.textContent='已复制';setTimeout(function(){btn.textContent='复制';},1500);});
+  });
+});
+var links=[].slice.call(document.querySelectorAll('aside a.toc'));
+var targets=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function onScroll(){
+  var idx=-1;
+  targets.forEach(function(t,i){if(t&&t.getBoundingClientRect().top<160)idx=i;});
+  links.forEach(function(a,i){a.classList.toggle('active',i===idx);});
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+</script>
+</body>
+</html>
